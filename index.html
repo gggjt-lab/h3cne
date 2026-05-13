@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H3CNE-GB0-191 认证网络工程师 - 在线答题系统</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .navbar h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .navbar-stats {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn.active {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select, input[type="number"] {
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        /* 进度条 */
+        .progress-section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+
+        .question-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .nav-dot:hover {
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .nav-dot.answered {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .nav-dot.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .nav-dot.wrong {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .nav-dot.current {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+        }
+
+        /* 题目卡片 */
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .question-type {
+            background: var(--bg);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-item {
+            padding: 1rem 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .option-item.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .option-item.wrong {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .option-item.selected .option-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        .option-item.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-item.wrong .option-letter {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* 解析区域 */
+        .explanation {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .answer-reveal {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .answer-reveal.correct {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .answer-reveal.wrong {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* 结果页面 */
+        .result-container {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 2rem auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: conic-gradient(var(--success) calc(var(--score-percent) * 1%), var(--border) 0);
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .score-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .result-stat {
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 10px;
+        }
+
+        .result-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .result-stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        /* 欢迎页面 */
+        .welcome-container {
+            text-align: center;
+            padding: 4rem 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* 文件上传 */
+        .upload-area {
+            border: 3px dashed var(--border);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin: 2rem 0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* 隐藏的文件输入 */
+        #fileInput {
+            display: none;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar h1 { font-size: 1.2rem; }
+            .container { padding: 1rem; }
+            .question-card { padding: 1.2rem; }
+            .result-stats { grid-template-columns: 1fr; }
+            .control-panel { flex-direction: column; align-items: stretch; }
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 分类标签 */
+        .category-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg);
+            color: var(--text-secondary);
+        }
+
+        /* 搜索框 */
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* 提示信息 */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--text);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <h1>🎓 H3CNE-GB0-191 在线答题系统</h1>
+            <div class="navbar-stats" id="navbarStats">
+                <div class="stat-item">
+                    <span>📋</span>
+                    <span>题目: <span class="stat-value" id="totalQuestions">0</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>✅</span>
+                    <span>已答: <span class="stat-value" id="answeredCount">0</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>🎯</span>
+                    <span>正确: <span class="stat-value" id="correctCount">0</span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- 欢迎页面 -->
+        <div id="welcomePage" class="welcome-container">
+            <h1 class="welcome-title">H3CNE 认证网络工程师</h1>
+            <p class="welcome-subtitle">GB0-191 在线刷题系统 | 支持自动导入PDF题库</p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-title">海量题库</div>
+                    <div class="feature-desc">覆盖H3CNE全部7大章节知识点</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">智能练习</div>
+                    <div class="feature-desc">支持顺序、随机、模拟考试模式</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">成绩分析</div>
+                    <div class="feature-desc">实时统计正确率，薄弱环节一目了然</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">随时练习</div>
+                    <div class="feature-desc">纯网页运行，手机电脑都能用</div>
+                </div>
+            </div>
+
+            <!-- 文件上传区域 -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <h3>拖拽PDF文件到此处，或点击上传</h3>
+                <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+                    支持自动解析 H3CNE 复习资料PDF，提取题目生成题库
+                </p>
+                <input type="file" id="fileInput" accept=".pdf,.json">
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-primary" onclick="loadDemoData()" style="font-size: 1.1rem; padding: 0.8rem 2rem;">
+                    🚀 使用内置题库开始练习
+                </button>
+                <p style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+                    或上传 JSON 题库文件 / PDF 复习资料自动解析
+                </p>
+            </div>
+        </div>
+
+        <!-- 练习页面 -->
+        <div id="quizPage" class="hidden">
+            <!-- 控制面板 -->
+            <div class="control-panel">
+                <div class="mode-buttons">
+                    <button class="btn btn-outline" onclick="setMode('all')" id="modeAll">全部题目</button>
+                    <button class="btn btn-outline" onclick="setMode('random')" id="modeRandom">随机练习</button>
+                    <button class="btn btn-outline" onclick="setMode('exam')" id="modeExam">模拟考试</button>
+                    <button class="btn btn-outline" onclick="setMode('wrong')" id="modeWrong">错题重做</button>
+                </div>
+
+                <div class="filter-group">
+                    <select id="categoryFilter" onchange="filterCategory()">
+                        <option value="all">全部分类</option>
+                    </select>
+                    <select id="typeFilter" onchange="filterType()">
+                        <option value="all">全部题型</option>
+                        <option value="single">单选题</option>
+                        <option value="multiple">多选题</option>
+                    </select>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索题目关键词..." oninput="searchQuestions()">
+                </div>
+
+                <button class="btn btn-success" onclick="submitQuiz()">交卷查看成绩</button>
+                <button class="btn btn-warning" onclick="resetQuiz()">重新开始</button>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span>答题进度</span>
+                    <span id="progressText">0 / 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="question-nav" id="questionNav"></div>
+            </div>
+
+            <!-- 题目区域 -->
+            <div id="questionContainer"></div>
+
+            <!-- 翻页控制 -->
+            <div style="display: flex; justify-content: center; gap: 1rem; margin: 2rem 0;">
+                <button class="btn btn-outline" onclick="prevQuestion()">⬅️ 上一题</button>
+                <button class="btn btn-primary" onclick="nextQuestion()">下一题 ➡️</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="resultPage" class="hidden">
+            <div class="result-container">
+                <h2>🎉 练习完成！</h2>
+
+                <div class="score-circle" id="scoreCircle">
+                    <div class="score-content">
+                        <div class="score-value" id="scoreValue">0</div>
+                        <div class="score-label">分</div>
+                    </div>
+                </div>
+
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="statTotal">0</div>
+                        <div class="result-stat-label">总题数</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="statCorrect">0</div>
+                        <div class="result-stat-label">正确</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-value" id="statWrong">0</div>
+                        <div class="result-stat-label">错误</div>
+                    </div>
+                </div>
+
+                <div id="resultMessage" style="font-size: 1.2rem; margin: 1.5rem 0; font-weight: 600;"></div>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="reviewWrong()">🔍 查看错题</button>
+                    <button class="btn btn-success" onclick="restartQuiz()">🔄 再来一次</button>
+                    <button class="btn btn-outline" onclick="backToWelcome()">🏠 返回首页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>H3CNE-GB0-191 在线答题系统 | 基于玄甲H3CNE复习资料整理</p>
+        <p style="margin-top: 0.5rem;">纯前端实现，数据本地存储，无需服务器即可运行</p>
+    </footer>
+
+    <script>
+
+// ==================== 核心数据与状态 ====================
+let quizData = { questions: [], categories: [] };
+let currentQuestions = [];  // 当前显示的题目列表
+let userAnswers = {};       // 用户答案 { questionId: ["A", "B"] }
+let currentIndex = 0;       // 当前题目索引
+let quizMode = 'all';       // all/random/exam/wrong
+let showAnswerImmediately = false; // 是否立即显示答案
+
+// 内置演示题库（从PDF提取的部分题目，完整题库请通过PDF解析导入）
+const DEMO_QUESTIONS = [
+    // 第1篇 计算机网络基础
+    {
+        id: 101, category: "basic",
+        question: "以下工作于OSI参考模型数据链路层的设备是______。",
+        options: ["A. 广域网交换机", "B. 路由器", "C. 中继器", "D. 集线器"],
+        answer: ["A"], explanation: "广域网交换机工作在数据链路层；路由器工作在网络层；中继器和集线器工作在物理层。",
+        type: "single"
+    },
+    {
+        id: 102, category: "basic",
+        question: "下列有关光纤的说法中哪些是错误的？（多选）",
+        options: ["A. 多模光纤可传输不同波长不同入射角度的光", "B. 多模光纤的纤芯较细", "C. 采用多模光纤时，信号的最大传输距离比单模光纤长", "D. 多模光纤的成本比单模光纤低"],
+        answer: ["B", "C"], explanation: "多模光纤纤芯较粗；单模光纤传输距离更长；多模光纤成本确实比单模低。",
+        type: "multiple"
+    },
+    {
+        id: 103, category: "basic",
+        question: "FTP默认使用的控制协议端口是______。",
+        options: ["A. 20", "B. 21", "C. 23", "D. 22"],
+        answer: ["B"], explanation: "FTP控制连接使用TCP 21端口，数据连接使用TCP 20端口。",
+        type: "single"
+    },
+    {
+        id: 104, category: "basic",
+        question: "TFTP采用的传输层知名端口号为______。",
+        options: ["A. 67", "B. 68", "C. 69", "D. 53"],
+        answer: ["C"], explanation: "TFTP使用UDP 69端口；67/68是DHCP端口；53是DNS端口。",
+        type: "single"
+    },
+    {
+        id: 105, category: "basic",
+        question: "在Windows操作系统中，哪一条命令能够显示ARP表项信息？",
+        options: ["A. display arp", "B. arp -a", "C. arp -d", "D. show arp"],
+        answer: ["B"], explanation: "Windows使用arp -a查看ARP表；display arp是H3C设备命令。",
+        type: "single"
+    },
+    {
+        id: 106, category: "basic",
+        question: "集线器(Hub)工作在OSI参考模型的______。",
+        options: ["A. 物理层", "B. 数据链路层", "C. 网络层", "D. 传输层"],
+        answer: ["A"], explanation: "集线器工作在物理层，只是简单放大和转发信号。",
+        type: "single"
+    },
+    {
+        id: 107, category: "basic",
+        question: "TCP/IP协议栈包括以下哪些层次？（多选）",
+        options: ["A. 网络层", "B. 传输层", "C. 会话层", "D. 应用层", "E. 网络接口层", "F. 表示层"],
+        answer: ["A", "B", "D", "E"], explanation: "TCP/IP四层模型：网络接口层、网络层、传输层、应用层。",
+        type: "multiple"
+    },
+    {
+        id: 108, category: "basic",
+        question: "在开放系统互连参考模型(OSI)中，______以帧的形式传输数据流。",
+        options: ["A. 网路层", "B. 会话层", "C. 传输层", "D. 数据链路层"],
+        answer: ["D"], explanation: "数据链路层传输帧(Frame)；网络层传输包(Packet)；传输层传输段(Segment)。",
+        type: "single"
+    },
+    {
+        id: 109, category: "basic",
+        question: "提供端到端可靠数据传输和流量控制的是OSI参考模型的______。",
+        options: ["A. 表示层", "B. 网络层", "C. 传输层", "D. 会话层"],
+        answer: ["C"], explanation: "传输层提供端到端的可靠传输（TCP）和流量控制。",
+        type: "single"
+    },
+    {
+        id: 110, category: "basic",
+        question: "DNS工作于OSI参考模型的______。",
+        options: ["A. 网络层", "B. 传输层", "C. 会话层", "D. 应用层"],
+        answer: ["D"], explanation: "DNS是应用层协议，使用UDP 53或TCP 53端口。",
+        type: "single"
+    },
+
+    // 第2篇 H3C网络设备操作入门
+    {
+        id: 201, category: "device",
+        question: "用______命令可指定下次启动使用的操作系统软件。",
+        options: ["A. startup", "B. boot-loader", "C. bootfile", "D. boot startup"],
+        answer: ["B"], explanation: "boot-loader命令用于指定下次启动使用的操作系统软件。",
+        type: "single"
+    },
+    {
+        id: 202, category: "device",
+        question: "通过控制台(Console)端口配置刚出厂未经配置的MSR路由器，终端的串口波特率应设置为_____。",
+        options: ["A. 9600", "B. 2400", "C. 115200", "D. 38400"],
+        answer: ["A"], explanation: "Console口默认波特率9600。",
+        type: "single"
+    },
+    {
+        id: 203, category: "device",
+        question: "SSH默认使用TCP端口号______。",
+        options: ["A. 20", "B. 21", "C. 22", "D. 23"],
+        answer: ["C"], explanation: "SSH使用TCP 22端口；Telnet使用23端口。",
+        type: "single"
+    },
+    {
+        id: 204, category: "device",
+        question: "如果需要在MSR上配置以太口的IP地址，应该在______下配置。",
+        options: ["A. 系统视图", "B. 用户视图", "C. 接口视图", "D. 路由协议视图"],
+        answer: ["C"], explanation: "接口IP地址在接口视图下配置。",
+        type: "single"
+    },
+    {
+        id: 205, category: "device",
+        question: "FTP默认使用的数据传输端口是______。",
+        options: ["A. 20", "B. 21", "C. 23", "D. 22"],
+        answer: ["A"], explanation: "FTP数据连接使用TCP 20端口，控制连接使用21端口。",
+        type: "single"
+    },
+    {
+        id: 206, category: "device",
+        question: "在MSR路由器上使用______命令可以关闭信息中心功能。",
+        options: ["A. info-center disable", "B. undo info-center enable", "C. disable info-center", "D. undo info-center"],
+        answer: ["B"], explanation: "undo info-center enable关闭信息中心。",
+        type: "single"
+    },
+    {
+        id: 207, category: "device",
+        question: "在MSR路由器上，如果以访问级登录设备后想要修改一些配置，可以使用______命令切换到level 3。",
+        options: ["A. super", "B. level 3", "C. password", "D. login"],
+        answer: ["A"], explanation: "super命令用于切换用户级别；也可用super 3。",
+        type: "single"
+    },
+    {
+        id: 208, category: "device",
+        question: "想要修改设备名称，应该使用______命令。",
+        options: ["A. hostname", "B. sysname", "C. name", "D. device-name"],
+        answer: ["B"], explanation: "H3C设备使用sysname命令修改设备名称。",
+        type: "single"
+    },
+    {
+        id: 209, category: "device",
+        question: "在MSR路由器上，默认情况下，配置文件是以______后缀的。",
+        options: ["A. .bin", "B. .sys", "C. .txt", "D. .cfg"],
+        answer: ["D"], explanation: "H3C配置文件默认后缀为.cfg。",
+        type: "single"
+    },
+    {
+        id: 210, category: "device",
+        question: "在MSR系列路由器上使用______命令显示文件系统的当前路径。",
+        options: ["A. dir", "B. pwd", "C. path", "D. current-path"],
+        answer: ["B"], explanation: "pwd显示当前工作路径；dir显示目录内容。",
+        type: "single"
+    },
+
+    // 第3篇 配置局域网交换
+    {
+        id: 301, category: "switch",
+        question: "如果以太网交换机中某个运行STP的端口不接收或转发数据，接收并发送BPDU，不进行地址学习，那么该端口应该处于______状态。",
+        options: ["A. Blocking", "B. Listening", "C. Learning", "D. Forwarding", "E. Waiting", "F. Disable"],
+        answer: ["B"], explanation: "Listening状态：接收/发送BPDU，不学习地址，不转发数据。",
+        type: "single"
+    },
+    {
+        id: 302, category: "switch",
+        question: "二层以太网交换机在MAC地址表中查找与帧目的MAC地址匹配的表项失败，交换机将______。",
+        options: ["A. 把帧丢弃", "B. 把帧由除入端口以外的所有其他端口发送出去", "C. 查找快速转发表", "D. 查找路由表"],
+        answer: ["B"], explanation: "未知单播帧、广播帧、组播帧都会泛洪到除入端口外的所有端口。",
+        type: "single"
+    },
+    {
+        id: 303, category: "switch",
+        question: "与传统的LAN相比，VLAN具有以下哪些优势？（多选）",
+        options: ["A. 减少移动和改变的代价", "B. 建立虚拟工作组", "C. 用户不受物理设备的限制", "D. 限制广播包，提高带宽的利用率", "E. 增强通讯的安全性", "F. 增强网络的健壮性"],
+        answer: ["A", "B", "C", "D", "E", "F"], explanation: "VLAN所有选项描述的优势都正确。",
+        type: "multiple"
+    },
+    {
+        id: 304, category: "switch",
+        question: "VLAN划分的方法包括______。（多选）",
+        options: ["A. 基于端口的划分", "B. 基于MAC地址的划分", "C. 基于端口属性的划分", "D. 基于协议的划分", "E. 基于子网的划分"],
+        answer: ["A", "B", "D", "E"], explanation: "VLAN划分方式：基于端口、MAC、协议、子网（IP）。",
+        type: "multiple"
+    },
+    {
+        id: 305, category: "switch",
+        question: "根据交换机处理VLAN数据帧的方式不同，H3C以太网交换机的端口类型分为______。（多选）",
+        options: ["A. access端口", "B. trunk端口", "C. 镜像端口", "D. hybrid端口", "E. monitor端口"],
+        answer: ["A", "B", "D"], explanation: "H3C交换机端口类型：access、trunk、hybrid。",
+        type: "multiple"
+    },
+    {
+        id: 306, category: "switch",
+        question: "配置交换机SWA的桥优先级为0的命令为______。",
+        options: ["A. [SWA]stp priority 0", "B. [SWA-Ethernet1/0/1]stp priority 0", "C. [SWA]stp root priority 0", "D. [SWA-Ethernet1/0/1]stp root priority 0"],
+        answer: ["A"], explanation: "stp priority在系统视图下配置桥优先级。",
+        type: "single"
+    },
+    {
+        id: 307, category: "switch",
+        question: "在交换机上启动生成树协议的命令是______。",
+        options: ["A. stp start", "B. stp enable", "C. enable stp", "D. start stp"],
+        answer: ["B"], explanation: "H3C设备使用stp enable启动生成树协议。",
+        type: "single"
+    },
+    {
+        id: 308, category: "switch",
+        question: "配置交换机SWA工作在RSTP工作模式下的命令为______。",
+        options: ["A. [SWA]stp mode rstp", "B. [SWA-Ethernet1/0/4]stp mode rstp", "C. [SWA]undo stp mode stp", "D. [SWA-Ethernet1/0/4]undo stp mode stp"],
+        answer: ["A"], explanation: "stp mode rstp在系统视图下配置RSTP模式。",
+        type: "single"
+    },
+    {
+        id: 309, category: "switch",
+        question: "链路聚合的作用是______。（多选）",
+        options: ["A. 增加链路带宽", "B. 可以实现数据的负载均衡", "C. 增加了交换机间的链路可靠性", "D. 可以避免交换网环路"],
+        answer: ["A", "B", "C"], explanation: "链路聚合增加带宽、负载分担、提高可靠性；但不能避免环路（STP避免环路）。",
+        type: "multiple"
+    },
+    {
+        id: 310, category: "switch",
+        question: "在S3610交换机上创建包含有端口Ethernet1/0/1，ID为2的聚合端口，其正确命令是______。",
+        options: ["A. [SWA]interface bridge-aggregation 2", "B. [SWA]interface bridge-aggregation 2 port Ethernet1/0/1", "C. [SWA-Ethernet1/0/1]interface bridge-aggregation 2", "D. [SWA-Ethernet1/0/1]interface bridge-aggregation 2 mode static"],
+        answer: ["B"], explanation: "创建聚合组并加入端口：interface bridge-aggregation 2，然后在端口视图下port link-aggregation group 2。",
+        type: "single"
+    },
+
+    // 第4篇 高级TCP/IP知识
+    {
+        id: 401, category: "tcpip",
+        question: "IP地址202.135.111.77对应的自然分类网段的广播地址为_____________。",
+        options: ["A. 202.135.111.0", "B. 202.135.111.255", "C. 202.135.255.255", "D. 255.255.255.255"],
+        answer: ["B"], explanation: "C类地址自然掩码255.255.255.0，广播地址主机位全1：202.135.111.255。",
+        type: "single"
+    },
+    {
+        id: 402, category: "tcpip",
+        question: "IP地址10.0.10.32和掩码255.255.255.224代表的是一个______。",
+        options: ["A. 主机地址", "B. 网络地址", "C. 广播地址", "D. 以上都不对"],
+        answer: ["B"], explanation: "32 = 00100000，主机位全0，是网络地址。",
+        type: "single"
+    },
+    {
+        id: 403, category: "tcpip",
+        question: "IP地址132.119.100.200的子网掩码是255.255.255.240，那么它所在子网的广播地址是______。",
+        options: ["A. 132.119.100.207", "B. 132.119.100.255", "C. 132.119.100.193", "D. 132.119.100.223"],
+        answer: ["A"], explanation: "掩码240 = 11110000，200 = 11001000，网络地址192，广播地址207。",
+        type: "single"
+    },
+    {
+        id: 404, category: "tcpip",
+        question: "A类地址的默认子网掩码是______。",
+        options: ["A. 255.0.0.0", "B. 255.255.0.0", "C. 255.255.255.0", "D. 以上都不正确"],
+        answer: ["A"], explanation: "A类默认掩码255.0.0.0/8；B类255.255.0.0/16；C类255.255.255.0/24。",
+        type: "single"
+    },
+    {
+        id: 405, category: "tcpip",
+        question: "对一个B类网段进行子网划分，如果子网掩码是19位，那么每个子网能够容纳的最大主机数为______。",
+        options: ["A. 8190", "B. 8192", "C. 4094", "D. 4096"],
+        answer: ["A"], explanation: "B类默认16位，子网掩码19位，主机位13位，可用主机数2^13 - 2 = 8190。",
+        type: "single"
+    },
+    {
+        id: 406, category: "tcpip",
+        question: "DNS可以采用的传输层协议是______。",
+        options: ["A. TCP", "B. UDP", "C. TCP或UDP", "D. NCP"],
+        answer: ["C"], explanation: "DNS主要使用UDP，区域传输使用TCP。",
+        type: "single"
+    },
+    {
+        id: 407, category: "tcpip",
+        question: "DHCP客户端向DHCP服务器发送_______报文进行IP租约的更新？",
+        options: ["A. DHCP Request", "B. DHCP Release", "C. DHCP Inform", "D. DHCP Decline"],
+        answer: ["A"], explanation: "租约更新使用DHCP Request；Release释放地址；Decline拒绝地址。",
+        type: "single"
+    },
+    {
+        id: 408, category: "tcpip",
+        question: "IPv6采用______表示法来表示地址。",
+        options: ["A. 冒号十六进制", "B. 点分十进制", "C. 冒号十进制", "D. 点分十六进制"],
+        answer: ["A"], explanation: "IPv6使用冒号分隔的十六进制表示法。",
+        type: "single"
+    },
+    {
+        id: 409, category: "tcpip",
+        question: "IPv6链路本地地址属于______地址类型。",
+        options: ["A. 单播", "B. 组播", "C. 广播", "D. 任播"],
+        answer: ["A"], explanation: "链路本地地址是IPv6单播地址的一种（fe80::/10）。",
+        type: "single"
+    },
+    {
+        id: 410, category: "tcpip",
+        question: "在路由器上开启DHCP服务的正确配置命令是______。",
+        options: ["A. [Router]dhcp", "B. [Router-dhcp-pool-0]dhcp", "C. [Router]dhcp enable", "D. [Router-dhcp-pool-0]dhcp enable"],
+        answer: ["C"], explanation: "系统视图下使用dhcp enable开启DHCP服务。",
+        type: "single"
+    },
+
+    // 第5篇 配置IP路由
+    {
+        id: 501, category: "route",
+        question: "客户的网络连接形如：HostA----GE0/0--MSR-1--S1/0-----WAN-----S1/0--MSR-2--GE0/0----HostB。MSR-1的接口S1/0地址为3.3.3.1/30，MSR-2的接口S1/0地址为3.3.3.2/30。在MSR-1上配置：ip route-static 192.168.1.0 255.255.255.0 3.3.3.2；ip route-static 192.168.2.0 255.255.255.0 3.3.3.2；ip route-static 192.168.3.0 255.255.255.0 3.3.3.2；ip route-static 192.168.0.0 255.255.255.0 3.3.3.2。其中192.168.0.0/22子网是MSR-2的局域网用户网段。那么如下描述哪些是正确的？（多选）",
+        options: ["A. 这四条路由都会被写入MSR-1的路由表", "B. 只有第四条路由会被写入MSR-1的路由表", "C. 这四条路由可以被一条路由ip route-static 192.168.0.0 255.255.252.0 3.3.3.2代替", "D. 只有第一条路由会被写入MSR-1的路由表"],
+        answer: ["A"], explanation: "目的地址不同，下一跳可达，都会被写入路由表。但192.168.0.0/22不能代替前三条（掩码不同）。",
+        type: "multiple"
+    },
+    {
+        id: 502, category: "route",
+        question: "如下哪种路由协议只关心到达目的网段的距离和方向？（多选）",
+        options: ["A. IGP", "B. OSPF", "C. RIPv1", "D. RIPv2"],
+        answer: ["C", "D"], explanation: "RIP是距离矢量协议，只关心距离（跳数）和方向；OSPF是链路状态协议。",
+        type: "multiple"
+    },
+    {
+        id: 503, category: "route",
+        question: "在路由器的路由表中有一条默认路由，其目的网段和掩码都是0.0.0.0，而其下一跳是路由器的S0/0接口，那么下列关于此路由的描述正确的是______。（多选）",
+        options: ["A. 当路由器收到去往目的地址120.1.1.1的数据包时，如果没有其他确切匹配项，将匹配此默认路由", "B. 该路由的掩码最短，因此只有在没有其它路由匹配数据包的情况下，数据包才会按照默认路由转发", "C. 这条路由的度量值有可能是3", "D. 这条路由的优先级有可能是100"],
+        answer: ["A", "B", "C", "D"], explanation: "默认路由掩码最短，最后匹配；静态路由默认优先级60，可以修改；度量值取决于协议。",
+        type: "multiple"
+    },
+    {
+        id: 504, category: "route",
+        question: "根据来源的不同，路由表中的路由通常可分为以下哪几类？（多选）",
+        options: ["A. 接口路由", "B. 直连路由", "C. 静态路由", "D. 动态路由"],
+        answer: ["B", "C", "D"], explanation: "路由来源：直连路由、静态路由、动态路由。",
+        type: "multiple"
+    },
+    {
+        id: 505, category: "route",
+        question: "如果数据包在MSR路由器的路由表中匹配多条路由项，那么关于路由优选的顺序描述正确的是______。",
+        options: ["A. Preference值越小的路由越优选", "B. Cost值越小的路由越优选", "C. 掩码越短的路由越优先", "D. 掩码越长的路由越优先"],
+        answer: ["D"], explanation: "路由查找最长匹配原则：掩码越长越优先。",
+        type: "single"
+    },
+    {
+        id: 506, category: "route",
+        question: "在一台MSR路由器的路由表中，可能有如下哪几种来源的路由？（多选）",
+        options: ["A. 直连网段的路由", "B. 由网络管理员手工配置的静态路由", "C. 动态路由协议发现的路由", "D. 网络层协议发现的路由"],
+        answer: ["A", "B", "C"], explanation: "路由表来源：直连、静态、动态路由协议。",
+        type: "multiple"
+    },
+    {
+        id: 507, category: "route",
+        question: "某路由协议是链路状态路由协议，那么此路由协议应该具有下列哪些特性？（多选）",
+        options: ["A. 该路由协议关心网络中链路或接口的状态", "B. 运行该路由协议的路由器会根据收集到的链路状态信息形成一个包含各个目的网段的加权有向图", "C. 该路由协议算法可以有效防止环路", "D. 该路由协议周期性发送更新消息交换路由表"],
+        answer: ["A", "B", "C"], explanation: "链路状态协议特性：关心链路状态、构建拓扑图、SPF算法防环；使用触发更新+周期性LSA刷新，不是周期性交换路由表。",
+        type: "multiple"
+    },
+    {
+        id: 508, category: "route",
+        question: "假设一台MSR路由器获得两条去往目的网段100.120.10.0/24的路由，这两条路由的Cost分别是120和10，优先级分别是10和150。那么去往此目的地址的数据包将______。（多选）",
+        options: ["A. 优先匹配Cost为120的路由", "B. 优先匹配Cost为10的路由", "C. 优先匹配优先级为10的路由", "D. 优先匹配优先级为150的路由"],
+        answer: ["C"], explanation: "同目的地址，优先级越小越优先写入路由表（10优先于150）；Cost在路由选择中次要。",
+        type: "single"
+    },
+    {
+        id: 509, category: "route",
+        question: "下列关于网络中OSPF的区域(Area)说法正确的是？（多选）",
+        options: ["A. 网络中的一台路由器可能属于多个不同的区域，但是必须有其中一个区域是骨干区域", "B. 网络中的一台路由器可能属于多个不同的区域，但是这些区域可能都不是骨干区域", "C. 只有在同一个区域的OSPF路由器才能建立邻居和邻接关系", "D. 在同一个AS内多个OSPF区域的路由器共享相同的LSDB"],
+        answer: ["B", "C"], explanation: "路由器可以属于多个非骨干区域；同一区域才能建立邻接关系；不同区域LSDB不同。",
+        type: "multiple"
+    },
+    {
+        id: 510, category: "route",
+        question: "对于RIPv1和RIPv2在MSR路由器上运行，如下哪些说法是正确的？（多选）",
+        options: ["A. RIPv1路由器上学习到的路由目的网段一定是自然分类网段", "B. RIPv2路由器上学习到的路由目的网段一定是变长掩码的子网地址", "C. RIPv1和RIPv2都可以学习到自然分类网段的路由", "D. RIPv1和RIPv2都可以学习到非自然分类网段的路由"],
+        answer: ["A", "C"], explanation: "RIPv1不支持VLSM，只能学习自然分类网段；RIPv2支持VLSM，但也可以学习自然分类网段。",
+        type: "multiple"
+    },
+
+    // 第6篇 配置安全的分支网络
+    {
+        id: 601, category: "security",
+        question: "客户路由器的GE0/0接口下连接了局域网主机HostA（192.168.0.2/24），Serial6/0连接远端。配置ACL：acl 3003 rule 0 permit tcp; rule 5 permit icmp; acl 2003 rule 0 deny source 192.168.0.0 0.0.0.255。将3003 inbound、2003 outbound应用在GE0/0。那么______。（多选）",
+        options: ["A. HostA不能ping通该路由器上的两个接口地址", "B. HostA不能ping通6.6.6.2，但可以ping通192.168.0.1", "C. HostA不能ping通192.168.0.1，但可以ping通6.6.6.2", "D. HostA可以Telnet到该路由器上"],
+        answer: ["C", "D"], explanation: "2003 outbound拒绝源地址192.168.0.0/24的所有报文，所以HostA ping网关时返回的echo reply被拒绝；但ping外网时，外网返回的echo reply不受此ACL限制。3003允许tcp，所以Telnet可以。",
+        type: "multiple"
+    },
+    {
+        id: 602, category: "security",
+        question: "NAPT主要对数据包的______信息进行转换？（多选）",
+        options: ["A. 数据链路层", "B. 网络层", "C. 传输层", "D. 应用层"],
+        answer: ["B", "C"], explanation: "NAPT转换网络层IP地址和传输层端口号。",
+        type: "multiple"
+    },
+    {
+        id: 603, category: "security",
+        question: "下面关于Easy IP的说法中，错误的是______。",
+        options: ["A. Easy IP是NAPT的一种特例", "B. 配置Easy IP时不需要配置ACL来匹配需要被NAT转换的报文", "C. 配置Easy IP时不需要配置NAT地址池", "D. Easy IP适合用于NAT设备拨号或动态获得公网IP地址的场合"],
+        answer: ["B"], explanation: "Easy IP需要配置ACL匹配待转换报文，直接使用接口IP作为NAT地址，无需配置地址池。",
+        type: "single"
+    },
+    {
+        id: 604, category: "security",
+        question: "若NAT设备的公网地址是通过ADSL由运营商动态分配的，在这种情况下，可以使用______。",
+        options: ["A. 静态NAT", "B. 使用地址池的NAPT", "C. Basic NAT", "D. Easy IP"],
+        answer: ["D"], explanation: "Easy IP直接使用接口获取的动态IP进行NAT，适合拨号/DHCP获取动态IP的场景。",
+        type: "single"
+    },
+    {
+        id: 605, category: "security",
+        question: "在路由器上配置了如下ACL：acl number 3000 match-order auto; rule 0 deny; rule 5 permit source 192.168.9.0 0.0.7.255。假设该ACL应用在正确的接口以及正确的方向上，那么______。（多选）",
+        options: ["A. 源网段为192.168.15.0/24发出的数据流被允许通过", "B. 源网段为192.168.9.0/21发出的数据流被允许通过", "C. 源网段为192.168.9.0/21发出的数据流被禁止通过", "D. 源网段为192.168.9.0/22发出的数据流被禁止通过"],
+        answer: ["A", "B"], explanation: "match-order auto深度优先，地址范围小的优先匹配。rule 5掩码21位(0.0.7.255)比rule 0的deny（全匹配）范围小，所以优先匹配rule 5。192.168.15.0/24在192.168.9.0/21范围内（9.0-15.255），被允许。",
+        type: "multiple"
+    },
+    {
+        id: 606, category: "security",
+        question: "某网络连接：HostA----GE0/0--MSR-1--S1/0---------S1/0--MSR-2--GE0/0----HostB。要求仅仅限制HostA与HostB之间的ICMP报文，如下哪些做法是可行的？（多选）",
+        options: ["A. 在MSR-1上配置ACL禁止HostA到HostB的ICMP报文，应用在GE0/0的outbound方向", "B. 在MSR-1上配置ACL禁止HostA到HostB的ICMP报文，应用在S1/0的outbound方向", "C. 在MSR-1上配置ACL禁止HostB到HostA的ICMP报文，应用在S1/0的outbound方向", "D. 在MSR-1上配置ACL禁止HostB到HostA的ICMP报文，应用在GE0/0的outbound方向"],
+        answer: ["B", "D"], explanation: "限制HostA→HostB的ICMP：在MSR-1 S1/0 outbound拒绝A→B；或限制HostB→HostA：在MSR-1 GE0/0 outbound拒绝B→A。",
+        type: "multiple"
+    },
+    {
+        id: 607, category: "security",
+        question: "在MSR路由器上，可以使用______命令清除NAT会话表项。",
+        options: ["A. clear nat", "B. clear nat session", "C. reset nat session", "D. reset nat table"],
+        answer: ["C"], explanation: "H3C设备使用reset nat session清除NAT会话表项。",
+        type: "single"
+    },
+    {
+        id: 608, category: "security",
+        question: "私网设备A的IP地址是192.168.1.1/24，其对应的公网IP是2.2.2.1；公网设备B的IP地址是2.2.2.5。现需要设备A对公网提供Telnet服务，可以在NAT设备上使用下列哪项配置？",
+        options: ["A. nat outbound配置", "B. nat server protocol tcp global 2.2.2.1 23 inside 192.168.1.1 23", "C. nat server protocol telnet global 2.2.2.1 inside 192.168.1.1", "D. nat server protocol icmp global 2.2.2.1 inside 192.168.1.1"],
+        answer: ["B"], explanation: "nat server用于公网访问私网（反向NAT），需要指定协议、公网地址端口、私网地址端口。",
+        type: "single"
+    },
+    {
+        id: 609, category: "security",
+        question: "使用display nat session命令查看NAT信息，显示InsideAddr为10.0.0.2。由此信息可知私网地址是______。（多选）",
+        options: ["A. 192.80.28.12", "B. 10.0.0.1", "C. 192.80.29.4", "D. 10.0.0.2", "E. 192.80.28.11"],
+        answer: ["B", "D"], explanation: "InsideAddr列显示私网地址：10.0.0.1和10.0.0.2。",
+        type: "multiple"
+    },
+    {
+        id: 610, category: "security",
+        question: "客户的路由器MSR-1、MSR-2通过GE0/0互连，运行RIP。在MSR-1上添加ACL：rule 0 deny udp destination-port eq 520，应用在GE0/0 inbound。那么______。",
+        options: ["A. MSR-1上仍然拥有到对端的RIP路由", "B. MSR-1上不能学习到对端的RIP路由", "C. MSR-2上仍然拥有到对端的RIP路由", "D. MSR-2上不能学习到对端的RIP路由"],
+        answer: ["B", "C"], explanation: "MSR-1 inbound方向拒绝UDP 520（RIP端口），无法接收MSR-2的RIP更新；MSR-2仍能发送和接收，所以有路由。",
+        type: "multiple"
+    },
+
+    // 第7篇 广域网接入和互连
+    {
+        id: 701, category: "wan",
+        question: "客户的两台MSR30路由之间通过广域网接口S0/0互连，运行PPP以及RIP协议。要分别配置PPP PAP验证和RIP明文验证。这两种验证方式的相同点是______。",
+        options: ["A. 都是两次握手验证方式", "B. 都是在网络上传递明文关键字", "C. 用户名和密码都以明文的形式在网络上传播", "D. 都采用128bit密钥长度"],
+        answer: ["B"], explanation: "PAP和RIP明文验证都在网络上传输明文信息；PAP两次握手但RIP不是；PAP传用户名密码但RIP明文验证只有密钥。",
+        type: "single"
+    },
+    {
+        id: 702, category: "wan",
+        question: "从接口信息Serial0/0 current state:UP, Line protocol current state:UP, Link layer protocol is PPP, LCP opened, IPCP opened可以得知______。（多选）",
+        options: ["A. 已经和远端设备完成了PPP协商，成功建立了PPP链路", "B. 和远端设备之间成功完成了PPP PAP或者CHAP的验证", "C. 在这台路由器上已经可以ping通对端的地址了", "D. 该接口信息提示，在该接口下还可以配置第二个IP地址"],
+        answer: ["A", "D"], explanation: "LCP和IPCP opened说明PPP协商成功；无法判断是否配置/通过验证；可以配置从IP地址（subordinate）。",
+        type: "multiple"
+    },
+    {
+        id: 703, category: "wan",
+        question: "两台路由器通过V.35电缆背靠背连接，在V.35接口上运行PPP协议。一台路由器上显示Serial6/0 current state:UP, Line protocol current state:DOWN。可以推测______。（多选）",
+        options: ["A. 两路由器之间的物理连接正常，但PPP协议协商没有成功", "B. PPP的LCP协商有可能未通过", "C. PPP验证可能失败了", "D. 两路由器V.35接口的IP地址有可能不在同一网段"],
+        answer: ["A", "B", "C"], explanation: "物理层UP说明物理连接正常，协议层DOWN说明链路层协商失败（LCP失败或验证失败）。IP地址不在同一网段不影响链路层协议状态。",
+        type: "multiple"
+    },
+    {
+        id: 704, category: "wan",
+        question: "在MSR-1上配置了[MSR-1-rip-1]silent-interface all。那么______。（多选）",
+        options: ["A. 此命令使MSR-1的所有接口只接收路由更新而不发送路由更新", "B. 此命令使MSR-1的所有接口只发送路由更新而不接受路由更新", "C. 配置此命令10分钟后，MSR-2路由表中的RIP路由消失", "D. 配置此命令10分钟后，MSR-1路由表中的RIP路由消失"],
+        answer: ["A"], explanation: "silent-interface all使所有接口只接收不发送RIP更新；邻居180秒（老化时间）后删除路由，不是10分钟。",
+        type: "multiple"
+    },
+    {
+        id: 705, category: "wan",
+        question: "某大型金融网络中需要使用多种广域网协议和路由协议。为增强网络安全性，希望选择的协议具备验证、加密、接入控制等安全措施。那么在选择广域网协议和路由协议时，下列哪些协议可能满足要求？（多选）",
+        options: ["A. PPP", "B. HDLC", "C. RIPv2", "D. RIPv1"],
+        answer: ["A", "C"], explanation: "PPP支持PAP/CHAP验证、地址协商；RIPv2支持明文/MD5验证。HDLC不支持验证，RIPv1不支持验证。",
+        type: "multiple"
+    },
+    {
+        id: 706, category: "wan",
+        question: "XYZ公司的两个分支之间用同步专线互连，使用HDLC作为封装协议。下面关于HDLC安全性的说法正确的是______。",
+        options: ["A. HDLC的安全性不如PPP那样丰富，HDLC只能使用PAP方式的验证", "B. HDLC的安全性不如PPP，它不支持PAP和CHAP验证，而仅能提供明文方式的验证", "C. HDLC的安全性不强，提供两种验证方式，但验证中的用户名密码都以明文的方式传送", "D. HDLC不支持验证"],
+        answer: ["D"], explanation: "HDLC协议本身不支持任何形式的验证机制。",
+        type: "single"
+    },
+    {
+        id: 707, category: "wan",
+        question: "下列关于HDLC的说法，正确的是______。（多选）",
+        options: ["A. HDLC协议是面向比特的数据链路层协议", "B. HDLC可以支持IP地址协商", "C. HDLC协议采用统一的帧格式", "D. HDLC只能运行于异步链路之上"],
+        answer: ["A", "C"], explanation: "HDLC是面向比特的数据链路层协议，统一帧格式，只支持同步链路，不支持IP地址协商（PPP支持）。",
+        type: "multiple"
+    },
+    {
+        id: 708, category: "wan",
+        question: "下面对PPP PAP验证的描述，正确的是______。（多选）",
+        options: ["A. PAP验证是一个二次握手协议", "B. PAP的用户名是明文的，但是密码是机密的", "C. PAP的用户名是密文的，密码是明文的", "D. PAP的用户名和密码都是明文的"],
+        answer: ["A", "D"], explanation: "PAP两次握手，被验证方直接发送明文用户名和密码。",
+        type: "multiple"
+    },
+    {
+        id: 709, category: "wan",
+        question: "在LCP协商阶段，PPP会协商哪些内容？（多选）",
+        options: ["A. 链路层封装协议类型", "B. 验证方式", "C. 最大传输单元", "D. 网络层协议类型"],
+        answer: ["B", "C"], explanation: "LCP协商：工作方式（SP/MP）、验证方式、最大传输单元。网络层协议类型在NCP阶段协商。",
+        type: "multiple"
+    },
+    {
+        id: 710, category: "wan",
+        question: "PPP在建立链路之前要经历一系列的协商过程，正确的协商次序是______。",
+        options: ["A. LCP > PAP/Chap > NCP", "B. PAP/CHAP > LCP > NCP", "C. LCP > NCP > PAP/CHAP", "D. NCP > LCP > PAP/CHAP"],
+        answer: ["A"], explanation: "PPP协商顺序：LCP（链路建立）→ 验证（PAP/CHAP，可选）→ NCP（网络层配置）。",
+        type: "single"
+    }
+];
+
+const CATEGORIES = [
+    { id: "basic", name: "第1篇 计算机网络基础", icon: "🌐" },
+    { id: "device", name: "第2篇 H3C网络设备操作入门", icon: "⚙️" },
+    { id: "switch", name: "第3篇 配置局域网交换", icon: "🔀" },
+    { id: "tcpip", name: "第4篇 高级TCP/IP知识", icon: "📡" },
+    { id: "route", name: "第5篇 配置IP路由", icon: "🛣️" },
+    { id: "security", name: "第6篇 配置安全的分支网络", icon: "🔒" },
+    { id: "wan", name: "第7篇 广域网接入和互连", icon: "🔗" }
+];
+
+// ==================== 初始化 ====================
+document.addEventListener('DOMContentLoaded', () => {
+    initUploadArea();
+    initCategoryFilter();
+});
+
+function initUploadArea() {
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) handleFile(files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleFile(e.target.files[0]);
+    });
+}
+
+function handleFile(file) {
+    const reader = new FileReader();
+    const ext = file.name.split('.').pop().toLowerCase();
+
+    if (ext === 'json') {
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                loadQuizData(data);
+                showToast('✅ JSON题库加载成功！');
+            } catch (err) {
+                showToast('❌ JSON解析失败：' + err.message);
+            }
+        };
+        reader.readAsText(file);
+    } else if (ext === 'pdf') {
+        showToast('📄 PDF文件请使用Python解析器处理，生成JSON后再导入');
+        // 实际项目中这里可以调用PDF.js解析
+    } else {
+        showToast('❌ 不支持的文件格式，请上传 .json 或 .pdf 文件');
+    }
+}
+
+function initCategoryFilter() {
+    const select = document.getElementById('categoryFilter');
+    CATEGORIES.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat.id;
+        option.textContent = cat.icon + ' ' + cat.name;
+        select.appendChild(option);
+    });
+}
+
+// ==================== 数据加载 ====================
+function loadQuizData(data) {
+    if (data.questions) {
+        quizData.questions = data.questions;
+    } else if (Array.isArray(data)) {
+        quizData.questions = data;
+    }
+    if (data.categories) quizData.categories = data.categories;
+
+    document.getElementById('totalQuestions').textContent = quizData.questions.length;
+    startQuiz();
+}
+
+function loadDemoData() {
+    quizData = {
+        questions: DEMO_QUESTIONS,
+        categories: CATEGORIES
+    };
+    document.getElementById('totalQuestions').textContent = quizData.questions.length;
+    startQuiz();
+}
+
+// ==================== 答题逻辑 ====================
+function startQuiz() {
+    userAnswers = {};
+    currentIndex = 0;
+
+    document.getElementById('welcomePage').classList.add('hidden');
+    document.getElementById('resultPage').classList.add('hidden');
+    document.getElementById('quizPage').classList.remove('hidden');
+
+    applyFilters();
+    updateNavbarStats();
+    renderQuestionNav();
+    renderCurrentQuestion();
+    updateProgress();
+}
+
+function applyFilters() {
+    let questions = [...quizData.questions];
+
+    // 分类过滤
+    const catFilter = document.getElementById('categoryFilter').value;
+    if (catFilter !== 'all') {
+        questions = questions.filter(q => q.category === catFilter);
+    }
+
+    // 题型过滤
+    const typeFilter = document.getElementById('typeFilter').value;
+    if (typeFilter !== 'all') {
+        questions = questions.filter(q => q.type === typeFilter);
+    }
+
+    // 搜索过滤
+    const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (searchTerm) {
+        questions = questions.filter(q => 
+            q.question.toLowerCase().includes(searchTerm) ||
+            q.options.some(o => o.toLowerCase().includes(searchTerm))
+        );
+    }
+
+    // 模式处理
+    if (quizMode === 'random') {
+        questions = shuffleArray(questions);
+    } else if (quizMode === 'exam') {
+        questions = shuffleArray(questions).slice(0, Math.min(50, questions.length));
+        showAnswerImmediately = false;
+    } else if (quizMode === 'wrong') {
+        // 从localStorage读取错题
+        const wrongIds = JSON.parse(localStorage.getItem('h3cne_wrong') || '[]');
+        questions = questions.filter(q => wrongIds.includes(q.id));
+    }
+
+    currentQuestions = questions;
+    currentIndex = 0;
+
+    if (questions.length === 0) {
+        document.getElementById('questionContainer').innerHTML = 
+            '<div class="question-card"><p style="text-align:center;color:var(--text-secondary)">没有找到符合条件的题目</p></div>';
+    }
+}
+
+function setMode(mode) {
+    quizMode = mode;
+    document.querySelectorAll('.mode-buttons .btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('mode' + mode.charAt(0).toUpperCase() + mode.slice(1)).classList.add('active');
+
+    if (mode === 'exam') {
+        showAnswerImmediately = false;
+    } else {
+        showAnswerImmediately = true;
+    }
+
+    applyFilters();
+    renderQuestionNav();
+    renderCurrentQuestion();
+    updateProgress();
+}
+
+function filterCategory() { applyFilters(); renderQuestionNav(); renderCurrentQuestion(); updateProgress(); }
+function filterType() { applyFilters(); renderQuestionNav(); renderCurrentQuestion(); updateProgress(); }
+function searchQuestions() { applyFilters(); renderQuestionNav(); renderCurrentQuestion(); updateProgress(); }
+
+// ==================== 渲染题目 ====================
+function renderQuestionNav() {
+    const nav = document.getElementById('questionNav');
+    nav.innerHTML = '';
+
+    currentQuestions.forEach((q, idx) => {
+        const dot = document.createElement('div');
+        dot.className = 'nav-dot';
+        dot.textContent = idx + 1;
+
+        if (idx === currentIndex) dot.classList.add('current');
+        if (userAnswers[q.id]) dot.classList.add('answered');
+
+        // 如果已提交，显示对错
+        if (quizMode === 'review' && userAnswers[q.id]) {
+            const isCorrect = checkAnswerCorrect(q, userAnswers[q.id]);
+            dot.classList.add(isCorrect ? 'correct' : 'wrong');
+        }
+
+        dot.onclick = () => { currentIndex = idx; renderCurrentQuestion(); updateProgress(); };
+        nav.appendChild(dot);
+    });
+}
+
+function renderCurrentQuestion() {
+    const container = document.getElementById('questionContainer');
+
+    if (currentQuestions.length === 0) {
+        container.innerHTML = '<div class="question-card"><p style="text-align:center">暂无题目</p></div>';
+        return;
+    }
+
+    const q = currentQuestions[currentIndex];
+    const cat = CATEGORIES.find(c => c.id === q.category) || { name: '未分类', icon: '📋' };
+    const userAnswer = userAnswers[q.id] || [];
+    const isAnswered = userAnswer.length > 0;
+
+    let html = `
+        <div class="question-card">
+            <div class="question-header">
+                <div>
+                    <span class="question-number">第 ${currentIndex + 1} / ${currentQuestions.length} 题</span>
+                    <span class="question-type">${q.type === 'multiple' ? '多选题' : '单选题'}</span>
+                    <span class="category-tag">${cat.icon} ${cat.name}</span>
+                </div>
+            </div>
+            <div class="question-text">${escapeHtml(q.question)}</div>
+            <div class="options-list">
+    `;
+
+    q.options.forEach((opt, idx) => {
+        const letter = opt.charAt(0);
+        const text = opt.substring(2);
+        const isSelected = userAnswer.includes(letter);
+
+        let classes = 'option-item';
+        if (isSelected) classes += ' selected';
+
+        // 练习模式下显示答案
+        if (showAnswerImmediately && isAnswered) {
+            const isCorrectAnswer = q.answer.includes(letter);
+            if (isCorrectAnswer) classes += ' correct';
+            else if (isSelected && !isCorrectAnswer) classes += ' wrong';
+        }
+
+        html += `
+            <div class="${classes}" onclick="selectOption('${letter}', ${q.type === 'multiple'})">
+                <div class="option-letter">${letter}</div>
+                <div>${escapeHtml(text)}</div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+
+    // 显示解析
+    if (showAnswerImmediately && isAnswered) {
+        const isCorrect = checkAnswerCorrect(q, userAnswer);
+        html += `
+            <div class="answer-reveal ${isCorrect ? 'correct' : 'wrong'}">
+                ${isCorrect ? '✅ 回答正确！' : '❌ 回答错误'}
+                ${!isCorrect ? '<br>正确答案：' + q.answer.join(', ') : ''}
+            </div>
+            <div class="explanation show">
+                <div class="explanation-title">💡 解析</div>
+                <div>${escapeHtml(q.explanation || '暂无解析')}</div>
+            </div>
+        `;
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+
+    // 更新导航状态
+    renderQuestionNav();
+}
+
+function selectOption(letter, isMultiple) {
+    const q = currentQuestions[currentIndex];
+    if (!userAnswers[q.id]) userAnswers[q.id] = [];
+
+    if (isMultiple) {
+        const idx = userAnswers[q.id].indexOf(letter);
+        if (idx > -1) {
+            userAnswers[q.id].splice(idx, 1);
+        } else {
+            userAnswers[q.id].push(letter);
+            userAnswers[q.id].sort();
+        }
+    } else {
+        userAnswers[q.id] = [letter];
+    }
+
+    updateNavbarStats();
+    renderCurrentQuestion();
+    updateProgress();
+
+    // 自动下一题（单选题且开启立即显示答案）
+    if (!isMultiple && showAnswerImmediately && currentIndex < currentQuestions.length - 1) {
+        setTimeout(() => {
+            currentIndex++;
+            renderCurrentQuestion();
+            updateProgress();
+        }, 800);
+    }
+}
+
+function checkAnswerCorrect(question, userAns) {
+    if (!userAns || userAns.length === 0) return false;
+    const correct = question.answer.sort().join(',');
+    const user = userAns.sort().join(',');
+    return correct === user;
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrentQuestion();
+        updateProgress();
+    }
+}
+
+function nextQuestion() {
+    if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+        updateProgress();
+    }
+}
+
+// ==================== 进度与统计 ====================
+function updateProgress() {
+    const total = currentQuestions.length;
+    const answered = Object.keys(userAnswers).length;
+    const percent = total > 0 ? (answered / total * 100) : 0;
+
+    document.getElementById('progressText').textContent = `${answered} / ${total}`;
+    document.getElementById('progressFill').style.width = percent + '%';
+}
+
+function updateNavbarStats() {
+    const total = quizData.questions.length;
+    const answered = Object.keys(userAnswers).length;
+    let correct = 0;
+
+    Object.entries(userAnswers).forEach(([qid, ans]) => {
+        const q = quizData.questions.find(q => q.id == qid);
+        if (q && checkAnswerCorrect(q, ans)) correct++;
+    });
+
+    document.getElementById('totalQuestions').textContent = total;
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('correctCount').textContent = correct;
+}
+
+// ==================== 交卷与结果 ====================
+function submitQuiz() {
+    const total = currentQuestions.length;
+    const answered = Object.keys(userAnswers).length;
+
+    if (answered < total) {
+        if (!confirm(`还有 ${total - answered} 道题未作答，确定要交卷吗？`)) return;
+    }
+
+    let correct = 0, wrong = 0;
+    const wrongIds = [];
+
+    currentQuestions.forEach(q => {
+        const ans = userAnswers[q.id];
+        if (ans && checkAnswerCorrect(q, ans)) {
+            correct++;
+        } else {
+            wrong++;
+            wrongIds.push(q.id);
+        }
+    });
+
+    // 保存错题
+    const existingWrong = JSON.parse(localStorage.getItem('h3cne_wrong') || '[]');
+    const allWrong = [...new Set([...existingWrong, ...wrongIds])];
+    localStorage.setItem('h3cne_wrong', JSON.stringify(allWrong));
+
+    // 显示结果
+    const score = Math.round(correct / total * 100);
+    document.getElementById('scoreValue').textContent = score;
+    document.getElementById('scoreCircle').style.setProperty('--score-percent', score);
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statCorrect').textContent = correct;
+    document.getElementById('statWrong').textContent = wrong;
+
+    const msg = document.getElementById('resultMessage');
+    if (score >= 80) {
+        msg.textContent = '🎉 优秀！继续保持！';
+        msg.style.color = 'var(--success)';
+    } else if (score >= 60) {
+        msg.textContent = '👍 及格了，还有提升空间！';
+        msg.style.color = 'var(--warning)';
+    } else {
+        msg.textContent = '💪 加油，多刷几遍就能过！';
+        msg.style.color = 'var(--danger)';
+    }
+
+    document.getElementById('quizPage').classList.add('hidden');
+    document.getElementById('resultPage').classList.remove('hidden');
+}
+
+function reviewWrong() {
+    quizMode = 'wrong';
+    startQuiz();
+}
+
+function restartQuiz() {
+    userAnswers = {};
+    currentIndex = 0;
+    document.getElementById('resultPage').classList.add('hidden');
+    document.getElementById('quizPage').classList.remove('hidden');
+    applyFilters();
+    renderQuestionNav();
+    renderCurrentQuestion();
+    updateProgress();
+}
+
+function resetQuiz() {
+    if (confirm('确定要重新开始吗？当前进度将丢失。')) {
+        userAnswers = {};
+        currentIndex = 0;
+        applyFilters();
+        renderQuestionNav();
+        renderCurrentQuestion();
+        updateProgress();
+        updateNavbarStats();
+    }
+}
+
+function backToWelcome() {
+    document.getElementById('resultPage').classList.add('hidden');
+    document.getElementById('quizPage').classList.add('hidden');
+    document.getElementById('welcomePage').classList.remove('hidden');
+}
+
+// ==================== 工具函数 ====================
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function showToast(message) {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// 键盘快捷键
+document.addEventListener('keydown', (e) => {
+    if (document.getElementById('quizPage').classList.contains('hidden')) return;
+
+    if (e.key === 'ArrowLeft') prevQuestion();
+    if (e.key === 'ArrowRight') nextQuestion();
+    if (e.key >= 'a' && e.key <= 'g') selectOption(e.key.toUpperCase(), currentQuestions[currentIndex]?.type === 'multiple');
+});
+</script>
+</body>
+</html>
